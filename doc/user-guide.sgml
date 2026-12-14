@@ -253,8 +253,9 @@ export BM_ENCRYPTION_RECIPIENT="sukria@sukria.net"
 <p>
 Any string that GPG accepts for its <tt>-r</tt> option works: a key ID, a full
 fingerprint, the "Real Name" or the email address given when the key was
-created. If several keys match a name or an email address, use the
-fingerprint.
+created. An ambiguous selector does not encrypt to every match: GPG silently
+picks one of them, so if several keys share a name or an email address, use the
+fingerprint or a key ID.
 
 <p>
 <em>Which keyring is used?</em>
@@ -297,8 +298,23 @@ gpg> quit
 
 <p>
 Setting the trust level is needed: &bmngr; runs GPG unattended, and GPG refuses
-to encrypt to an imported key it has no reason to trust, so the archive would
-not be built.
+to encrypt to an imported key it has no reason to trust:
+
+<example>
+gpg: 1A2B3C4D5E6F7890: There is no assurance this key belongs to the named user
+gpg: cannot open '/dev/tty': No such device or address
+</example>
+
+<p>
+No archive is built, but &bmngr; still exits successfully and leaves a zero
+length <tt>.gpg</tt> file in the archive repository, so a cron job reports
+nothing wrong: check the size of the generated file, or the GPG log
+<tt>/tmp/bm-tarball.log.*</tt>. &bmngr; passes <tt>--homedir $HOME/.gnupg</tt>
+to GPG, so trust can be granted without a terminal:
+
+<example>
+# echo 'trusted-key 0x0123456789abcdef' >> "$HOME/.gnupg/gpg.conf"
+</example>
 
 <p>
 You can also create the key directly on the server, by running
